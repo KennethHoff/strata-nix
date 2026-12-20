@@ -1,5 +1,5 @@
 # strata-dflash2: Inco AI's DFlash2 drafter for Qwen3.8-Flash-Next, packed
-# for the engine by Strata's tools/dflash2_pack.py. services.strata.dflash2
+# for the engine by Strata's terminal/tools/dflash2_pack.py. services.strata.dflash2
 # takes this directory.
 #
 # ## Why two packs
@@ -27,7 +27,7 @@ let
     url = "${base}/config.json";
     hash = "sha256-JAlXWYb56iTUVTQ+tGnA5pQN717asdG+UDu460zDsbk=";
   };
-  pack = "${lib.getExe python} ${sources.src}/tools/dflash2_pack.py ${weights} ${config}";
+  pack = "${lib.getExe python} ${sources.src}/terminal/tools/dflash2_pack.py ${weights} ${config}";
 in
 runCommand "strata-dflash2-${rev}"
   {

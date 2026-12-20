@@ -1,5 +1,5 @@
-# strata-iq-pack starts and finds its imports (gguf_reader beside it, gguf-py
-# through STRATA_GGUF_PY) without the engine.
+# strata-iq-pack starts and finds its imports (Strata's GGUF reader beside it)
+# without the engine.
 { pkgs, self, ... }:
 pkgs.runCommand "strata-iq-pack-test"
   {

@@ -1,24 +1,18 @@
-# Strata's source and the llama.cpp commit its ggml comes from, as pinned in
-# ./versions.nix. Shared by the engine and strata-iq-pack.
-{ fetchzip, fetchFromGitHub }:
+# Strata's source, as pinned in ./versions.nix. Shared by the engine,
+# strata-iq-pack, strata-vision and strata-dflash2.
+#
+# The tree is split in two: engine/ is the CMake project, and terminal/ holds
+# the Python server and its data/, serve/ and tools/. Since 0.2.16 nothing
+# needs llama.cpp: the ggml Strata builds and the gguf-py its tools fall back
+# on are both vendored under engine/third_party.
+{ fetchzip }:
 let
-  inherit (import ./versions.nix)
-    version
-    srcHash
-    ggmlRev
-    ggmlHash
-    ;
+  inherit (import ./versions.nix) version srcHash;
 in
 {
-  inherit version ggmlRev;
+  inherit version;
   src = fetchzip {
     url = "https://github.com/Niko1221/Strata/archive/refs/tags/v${version}.tar.gz";
     hash = srcHash;
-  };
-  ggml = fetchFromGitHub {
-    owner = "ggml-org";
-    repo = "llama.cpp";
-    rev = ggmlRev;
-    hash = ggmlHash;
   };
 }
