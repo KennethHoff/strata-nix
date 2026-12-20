@@ -153,8 +153,8 @@ reads from the SSD as needed:
 
 The result is the GGUF (linked from the Nix store, not copied) plus `pack/`.
 The next switch downloads the GGUF into the Nix store and packs it. The pack
-depends only on Strata's source and ggml pin, so rebuilding the engine (another
-GPU target, the Gyro kernels) doesn't re-pack the model. Garbage collection
+depends only on Strata's source, so rebuilding the engine (another GPU target)
+doesn't re-pack the model. Garbage collection
 removes the GGUF only when no system generation refers to it.
 
 Avoid `gguf = ./my-model.gguf` for a file you already have: Nix would copy the
@@ -294,9 +294,11 @@ before exposing it beyond a trusted network.
 
 - **Logs:** `journalctl -u strata` for the server, `/var/lib/strata/strata.log`
   for the engine.
-- **The GPU hangs partway through a long prompt:** the Gyro prompt kernels are
-  the usual cause on RDNA2; they're off by default, so check that an override
-  didn't turn them back on.
+- **The GPU hangs partway through a long prompt:** up to 0.2.15 the Gyro
+  trellis prompt kernels were the usual cause on RDNA2. Since 0.2.16 Strata
+  builds its own prompt kernels for every quant, Gyro's included, and there is
+  no switch to leave them out; report a hang upstream with the prompt length
+  and the card.
 - **The GPU hangs while decoding:** keep `STRATA_HIP_ADAPT_KERNEL_COPY = "1"`
   on gfx1030-class cards.
 - **The engine finds no kernel for the GPU:** an RDNA2 card below the RX 6800
@@ -330,29 +332,20 @@ gfx1031/gfx1032 card. `STRATA_HIP_PROMPT_F16` and
 you hit what they fix. The RAM and VRAM numbers in `args` are tuned to this
 machine as well.
 
-The Gyro trellis prompt kernels are off, since they hang an RX 6600 partway
-through long prompts. Upstream validates them only on gfx1151; to turn them
-back on for that GPU:
-
-```nix
-services.strata.package = pkgs.strata.override {
-  gpuTargets = [ "gfx1151" ];
-  gyroPromptKernels = true;
-};
-```
+`gyroPromptKernels` is gone in effect: it built llama.cpp's MMQ prompt
+kernels and Gyro's overlay of them, which Strata removed in 0.2.16 in favour of
+its own kernels for every quant. Setting it still evaluates, with a warning.
 
 ### RX 9000 series (gfx1201)
 
 ```nix
 services.strata.package = pkgs.strata.override {
   gpuTargets = [ "gfx1201" ];
-  gyroPromptKernels = true;
 };
 ```
 
-No `HSA_OVERRIDE_GFX_VERSION`: nixpkgs' ROCm supports gfx1201 natively. The
-Gyro prompt kernels ran cleanly on an RX 9070 XT, and the server applies its
-RDNA4 defaults by itself. Measurements are under "RX 9070 XT results".
+No `HSA_OVERRIDE_GFX_VERSION`: nixpkgs' ROCm supports gfx1201 natively, and
+the server applies its RDNA4 defaults by itself. Measurements are under "RX 9070 XT results".
 
 ### More than one AMD card
 
@@ -393,14 +386,9 @@ For forks and maintainers: run this inside a clone of this repo.
 nix run .#update
 ```
 
-`versions.nix` also pins the llama.cpp commit Strata's CMake takes ggml from
-(its `GIT_TAG`), which the sandboxed build can't fetch; the updater reads it from
-the release, and the build fails if the two drift apart.
-
-The flake stays on Strata 0.2.12: on this machine 0.2.13.1 added about 1.8 s to
-every request (three runs each). 0.2.13.1 also ships ggml in its source and
-drops that `GIT_TAG`, so the updater stops with an error there instead of
-moving to it.
+It moves `versions.nix` to Strata's newest release tag. Since 0.2.16 Strata
+vendors everything it used from llama.cpp (ggml and gguf-py), so the release
+tarball is the only pin; `nix flake update` moves nixpkgs, and with it ROCm.
 
 ## Available options
 
@@ -409,7 +397,7 @@ All under `services.strata`:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `enable` | `false` | Runs the server as `strata.service`. |
-| `package` | `pkgs.strata` | The engine and server; `.override { gpuTargets = …; gyroPromptKernels = …; }` rebuilds it. |
+| `package` | `pkgs.strata` | The engine and server; `.override { gpuTargets = …; }` rebuilds it. |
 | `autoStart` | `false` | Starts the server at boot; otherwise `systemctl start strata`. |
 | `host` | `"127.0.0.1"` | Address the API binds to. |
 | `port` | `8080` | Port of the OpenAI (`/v1`) and Anthropic (`/v1/messages`) APIs. |

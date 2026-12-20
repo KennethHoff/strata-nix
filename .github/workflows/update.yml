@@ -1,7 +1,6 @@
 name: Update Strata
 
-# Weekly bump of versions.nix to Strata's newest release tag, with the ggml pin
-# read from that tag's CMakeLists.txt. The gate evaluates the package and runs
+# Weekly bump of versions.nix to Strata's newest release tag. The gate evaluates the package and runs
 # the module check; the HIP build itself is too large for a hosted runner, so the
 # PR is left open for a build on a ROCm machine instead of auto-merging.
 on:
@@ -46,5 +45,5 @@ jobs:
           commit-message: "chore: update strata"
           title: "chore: update strata"
           body: |
-            Automated weekly bump of Strata and its ggml pin.
+            Automated weekly bump of Strata.
             Build `.#checks.x86_64-linux.version` on a ROCm machine before merging.

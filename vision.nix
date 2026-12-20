@@ -1,5 +1,5 @@
-# strata-vision, Strata's picture reader: tools/vision over llama.cpp's mtmd at
-# the ggml commit the engine pins. The server starts it from the config's
+# strata-vision, Strata's picture reader: terminal/tools/vision, which since
+# 0.2.16 is Strata's own Qwen vision tower with no llama.cpp in it. The server starts it from the config's
 # `vision` section, hands it each picture and gives the engine the embeddings
 # it writes back. For Qwen3.8-Flash-Next and its quants (Gyro included) it
 # reads the model's mmproj file and only the vocabulary of the text GGUF.
@@ -35,9 +35,8 @@ stdenv.mkDerivation {
     ninja
   ];
 
-  cmakeDir = "../tools/vision";
+  cmakeDir = "../terminal/tools/vision";
   cmakeFlags = [
-    (lib.cmakeFeature "LLAMA_DIR" "${sources.ggml}")
     (lib.cmakeBool "STRATA_PORTABLE" true)
     (lib.cmakeBool "STRATA_VISION_CUDA" false)
     (lib.cmakeBool "STRATA_VISION_HIP" false)
@@ -51,7 +50,7 @@ stdenv.mkDerivation {
   '';
 
   meta = {
-    description = "Strata's picture reader (llama.cpp mtmd), which turns images into embeddings for the engine";
+    description = "Strata's picture reader, which turns images into embeddings for the engine";
     homepage = "https://github.com/Niko1221/Strata";
     license = lib.licenses.mit;
     mainProgram = "strata-vision";

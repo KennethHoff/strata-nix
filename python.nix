@@ -16,5 +16,6 @@ python3.withPackages (
     tqdm
     truststore
     urllib3
+    zstandard
   ]
 )

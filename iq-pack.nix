@@ -1,11 +1,11 @@
-# strata-iq-pack on its own: Strata's tools/iq_pack.py, which turns a native
+# strata-iq-pack on its own: Strata's terminal/tools/iq_pack.py, which turns a native
 # GGUF into the pack the engine's --pack reads.
 #
 # ## Why it is not just the engine's bin/strata-iq-pack
 #
-# Packing is Python over Strata's source and ggml's gguf-py; it never runs the
-# HIP engine. A pack built with this changes only when Strata's source or the
-# ggml pin does, not when the engine is rebuilt for another GPU or kernel set.
+# Packing is Python over Strata's source (its own GGUF reader, with the gguf-py
+# vendored in engine/third_party beside it); it never runs the HIP engine. A
+# pack built with this changes only when Strata's source does, not when the engine is rebuilt for another GPU or kernel set.
 {
   lib,
   stdenvNoCC,
@@ -15,7 +15,6 @@
 let
   sources = callPackage ./sources.nix { };
   python = callPackage ./python.nix { };
-  ggufPy = "${sources.ggml}/gguf-py";
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "strata-iq-pack";
@@ -27,14 +26,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
     makeWrapper ${lib.getExe python} $out/bin/strata-iq-pack \
-      --add-flags ${sources.src}/tools/iq_pack.py \
-      --set STRATA_GGUF_PY ${ggufPy}
+      --add-flags ${sources.src}/terminal/tools/iq_pack.py
     runHook postInstall
   '';
 
   passthru = {
-    inherit python ggufPy;
-    inherit (sources) src ggml;
+    inherit python;
+    inherit (sources) src;
     mkPack = callPackage ./mk-pack.nix { strata-iq-pack = finalAttrs.finalPackage; };
   };
 
